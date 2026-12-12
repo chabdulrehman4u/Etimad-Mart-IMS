@@ -30,7 +30,7 @@ import NotificationCenter from './NotificationCenter';
 const Layout = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 768);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [sidebarTooltip, setSidebarTooltip] = useState({ visible: false, label: '', top: 0 });
   const { user, logout, role } = useAuth();
