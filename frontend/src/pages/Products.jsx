@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { useToast } from '../context/ToastContext';
 import { baseURL } from '../services/baseURL';
+import StockValuation from '../components/StockValuation';
 import ScanInput from '../components/ScanInput';
 
 const Products = () => {
@@ -49,7 +50,7 @@ const Products = () => {
   const toast = useToast();
   const queryClient = useQueryClient();
   const { role } = useAuth();
-  const { data: products = [] } = useQuery({
+  const { data: products = [], status: productsStatus } = useQuery({
     queryKey: ['products'],
     queryFn: async () => {
       const response = await getProducts();
@@ -57,7 +58,7 @@ const Products = () => {
     }
   });
 
-  const { data: lowStockProducts = [] } = useQuery({
+  const { data: lowStockProducts = [], status: lowStockStatus } = useQuery({
     queryKey: ['lowStockProducts'],
     queryFn: async () => {
       const response = await getLowStockProducts();
@@ -226,6 +227,8 @@ const Products = () => {
       return matchesSearch && matchesCategory;
     });
   }, [products, lowStockProducts, searchQuery, categoryFilter, showLowStockOnly]);
+
+  const isFiltered = Boolean(searchQuery || categoryFilter !== 'all' || showLowStockOnly);
 
   // Paginate products
   const paginatedProducts = useMemo(() => {
@@ -432,13 +435,19 @@ const Products = () => {
       </Card>
 
 
+      <StockValuation
+        products={filteredProducts}
+        filtered={isFiltered}
+        status={showLowStockOnly ? lowStockStatus : productsStatus}
+      />
+
       {/* Products Display */}
       <Card className="shadow-lg border-0 overflow-hidden">
         <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg font-bold text-gray-800 flex items-center gap-2">
               <Package className="text-gray-600" size={20} />
-              {searchQuery || categoryFilter !== 'all'
+              {isFiltered
                 ? `Filtered Products (${filteredProducts.length})`
                 : `All Products (${products.length})`}
             </CardTitle>
